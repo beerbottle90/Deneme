@@ -13,6 +13,14 @@ Yalnız standart kütüphane. Günlüğe sorgu metni veya belge içeriği yazıl
 """
 from __future__ import annotations
 
+import sys as _sys
+
+# `al.py sunucu --tembel <tapu|uyap> ...`: ArthurTapu ve UYAP'ın tembel başlatıcısı (tembel.py). bin/al.py
+# güncellemeyle değişmediği için yeni bir al.py hedefi yerine buradan girer; ağır içe aktarmalardan önce ayrılır.
+if __name__ == "__main__" and _sys.argv[1:2] == ["--tembel"]:
+    import tembel
+    _sys.exit(tembel.main(_sys.argv[2:]))
+
 import concurrent.futures
 import json
 import math
