@@ -45,14 +45,18 @@ def istenen_girdiler() -> dict:
     al = str(ortak.AL)
     env = {"PYTHONIOENCODING": "utf-8", "PYTHONDONTWRITEBYTECODE": "1"}
     girdiler = {"arthurlegal-yerel": {"command": py, "args": ["-B", al, "sunucu"], "env": dict(env)}}
+    # Tapu ve UYAP tembel başlatıcıyla (tembel.py) kaydedilir: Claude ve ChatGPT her oturumda bütün sunucuları açar,
+    # başlatıcı tanıtımı kayıttan anında verir, gerçek sunucuyu ilk çağrıda açar. Araç ve sunucu adları değişmez.
     # Tapu yalnız kurulumda seçildiyse (ortak.moduller) kaydedilir; seçimden çıkarılınca eski kayıt silinir.
     if ortak.bilesen_var("tapu"):
-        girdiler["arthur-tapu"] = {"command": py, "args": ["-B", al, "tapu", "--ui-ile"], "env": dict(env)}
+        girdiler["arthur-tapu"] = {"command": py, "args": ["-B", al, "sunucu", "--tembel", "tapu", "--ui-ile"],
+                                   "env": dict(env)}
     mask = ortak.mask_python()
     # UYAP yalnız bu kurulumda açıksa kaydedilir (ortak.uyap_acik: avukat paketi, ArthurMask, köprü):
-    # maskelemeyi atlayamaz, arthur_mask olmadan veri döndürmez, o yüzden Mask'in Python'unda çalışır.
+    # maskelemeyi atlayamaz, arthur_mask olmadan veri döndürmez, o yüzden Mask'in Python'unda çalışır
+    # (başlatıcı da gerçek sunucu da aynı Python'la).
     if mask and ortak.uyap_acik() and (ortak.SURUM_DIZINI / "uyap" / "server.py").exists():
-        girdiler["arthur-uyap"] = {"command": str(mask), "args": ["-B", al, "uyap"],
+        girdiler["arthur-uyap"] = {"command": str(mask), "args": ["-B", al, "sunucu", "--tembel", "uyap"],
                                    "env": {**env, "HF_HUB_OFFLINE": "1", "PYTHONNOUSERSITE": "1"}}
     return girdiler
 
